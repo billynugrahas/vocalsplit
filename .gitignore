@@ -48,6 +48,9 @@ temp/
 # Claude Code
 .claude/
 
+# Git worktrees
+.worktrees/
+
 # Web frontend
 web/node_modules/
 web/dist/
