@@ -47,3 +47,10 @@ temp/
 
 # Claude Code
 .claude/
+
+# Web frontend
+web/node_modules/
+web/dist/
+web/.env.local
+web/.env.*.local
+web/build/
