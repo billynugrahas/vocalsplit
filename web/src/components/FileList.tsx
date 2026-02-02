@@ -1,7 +1,12 @@
-import { Clock, CheckCircle, XCircle, Trash2, Music } from 'lucide-react';
+import { Clock, CheckCircle, XCircle, Trash2, ListMusic, FileAudio } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import type { AudioFile } from '../types';
 import { formatFileSize } from '../lib/api';
 import { cn } from '../lib/utils';
+import { Card } from './ui/Card';
+import { Button } from './ui/Button';
+import { Badge } from './ui/Badge';
+import { ProgressBar } from './ProgressBar';
 
 interface FileListProps {
   files: AudioFile[];
@@ -16,135 +21,141 @@ export function FileList({ files, onRemove, onClearAll, processing = false, clas
     return null;
   }
 
-  const getStatusIcon = (status: AudioFile['status']) => {
-    switch (status) {
-      case 'pending':
-        return <Clock className="w-4 h-4 text-gray-400" />;
-      case 'processing':
-        return <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />;
-      case 'completed':
-        return <CheckCircle className="w-4 h-4 text-green-600" />;
-      case 'error':
-        return <XCircle className="w-4 h-4 text-red-600" />;
-    }
-  };
-
-  const getStatusText = (status: AudioFile['status']) => {
-    switch (status) {
-      case 'pending':
-        return 'Pending';
-      case 'processing':
-        return 'Processing...';
-      case 'completed':
-        return 'Completed';
-      case 'error':
-        return 'Error';
-    }
-  };
-
-  const getStatusColor = (status: AudioFile['status']) => {
-    switch (status) {
-      case 'pending':
-        return 'text-gray-600 bg-gray-50';
-      case 'processing':
-        return 'text-blue-600 bg-blue-50';
-      case 'completed':
-        return 'text-green-600 bg-green-50';
-      case 'error':
-        return 'text-red-600 bg-red-50';
-    }
-  };
-
   return (
-    <div className={cn('bg-white rounded-xl shadow-lg overflow-hidden', className)}>
-      <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+    <Card className={cn('overflow-hidden flex flex-col', className)} variant="glass">
+      <div className="p-4 border-b border-white/10 flex items-center justify-between bg-black/20">
         <div className="flex items-center gap-2">
-          <Music className="w-5 h-5 text-gray-700" />
-          <h2 className="text-lg font-semibold text-gray-800">
-            Queue ({files.length})
+          <ListMusic className="w-5 h-5 text-indigo-400" />
+          <h2 className="text-lg font-semibold text-white">
+            Processing Queue <span className="text-indigo-400">({files.length})</span>
           </h2>
         </div>
         {!processing && files.length > 0 && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={onClearAll}
-            className="px-3 py-1.5 text-sm text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors flex items-center gap-1.5"
+            className="text-slate-400 hover:text-rose-400 hover:bg-rose-500/10"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-4 h-4 mr-1.5" />
             Clear All
-          </button>
+          </Button>
         )}
       </div>
 
-      <div className="divide-y divide-gray-100 max-h-[400px] overflow-y-auto">
-        {files.map((file) => (
-          <div
-            key={file.id}
-            className={cn(
-              'p-4 hover:bg-gray-50 transition-colors',
-              file.status === 'processing' && 'bg-blue-50'
-            )}
-          >
-            <div className="flex items-start gap-3">
-              <div className={cn('mt-0.5', getStatusColor(file.status))}>
-                {getStatusIcon(file.status)}
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium text-gray-800 truncate">
-                    {file.name}
-                  </p>
-                  <span className={cn(
-                    'text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap',
-                    getStatusColor(file.status)
-                  )}>
-                    {getStatusText(file.status)}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3 mt-1">
-                  <span className="text-xs text-gray-500">
-                    {formatFileSize(file.size)}
-                  </span>
-                  {file.duration && (
-                    <span className="text-xs text-gray-500">
-                      {Math.floor(file.duration / 60)}:{(file.duration % 60).toString().padStart(2, '0')}
-                    </span>
+      <div className="divide-y divide-white/5 max-h-[500px] overflow-y-auto custom-scrollbar">
+        <AnimatePresence initial={false} mode='popLayout'>
+          {files.map((file) => (
+            <motion.div
+              key={file.id}
+              layout
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              className={cn(
+                'p-4 transition-colors group',
+                file.status === 'processing' ? 'bg-indigo-500/10' : 'hover:bg-white/5'
+              )}
+            >
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 mt-1">
+                  {file.status === 'processing' ? (
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-indigo-500 rounded-full blur animate-pulse" />
+                      <div className="relative w-8 h-8 rounded-full bg-indigo-900 border border-indigo-500/50 flex items-center justify-center">
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+                        >
+                          <Clock className="w-4 h-4 text-indigo-300" />
+                        </motion.div>
+                      </div>
+                    </div>
+                  ) : file.status === 'completed' ? (
+                    <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
+                      <CheckCircle className="w-5 h-5 text-emerald-400" />
+                    </div>
+                  ) : file.status === 'error' ? (
+                    <div className="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-500/30 flex items-center justify-center">
+                      <XCircle className="w-5 h-5 text-rose-400" />
+                    </div>
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-slate-700/50 border border-slate-600/50 flex items-center justify-center">
+                      <FileAudio className="w-4 h-4 text-slate-400" />
+                    </div>
                   )}
                 </div>
 
-                {file.error && (
-                  <p className="text-xs text-red-600 mt-2">{file.error}</p>
-                )}
-
-                {file.status === 'processing' && file.progress > 0 && (
-                  <div className="mt-2">
-                    <div className="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300"
-                        style={{ width: `${file.progress}%` }}
-                      />
-                    </div>
-                    <p className="text-xs text-gray-600 mt-1">
-                      {Math.round(file.progress)}% complete
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-white truncate pr-2">
+                      {file.name}
                     </p>
+                    <Badge variant={
+                      file.status === 'completed' ? 'success' :
+                        file.status === 'error' ? 'error' :
+                          file.status === 'processing' ? 'info' :
+                            'default'
+                    }>
+                      {file.status === 'processing' ? 'Processing' :
+                        file.status.charAt(0).toUpperCase() + file.status.slice(1)}
+                    </Badge>
                   </div>
+
+                  <div className="flex items-center gap-3 mt-1.5">
+                    <span className="text-xs text-slate-400">
+                      {formatFileSize(file.size)}
+                    </span>
+                    {file.duration && (
+                      <>
+                        <span className="w-0.5 h-0.5 rounded-full bg-slate-500" />
+                        <span className="text-xs text-slate-400">
+                          {Math.floor(file.duration / 60)}:{(file.duration % 60).toString().padStart(2, '0')}
+                        </span>
+                      </>
+                    )}
+                  </div>
+
+                  {file.error && (
+                    <motion.p
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      className="text-xs text-rose-400 mt-2 bg-rose-500/10 p-2 rounded-lg border border-rose-500/20"
+                    >
+                      {file.error}
+                    </motion.p>
+                  )}
+
+                  {file.status === 'processing' && (
+                    <div className="mt-3">
+                      <ProgressBar
+                        progress={file.progress}
+                        variant="slim"
+                        showPercentage={false}
+                        className="opacity-90"
+                      />
+                      <div className="flex justify-between items-center mt-1">
+                        <span className="text-[10px] text-indigo-300 uppercase tracking-wider font-semibold">Separating Vocals</span>
+                        <span className="text-xs text-indigo-200 font-mono">{Math.round(file.progress)}%</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {file.status === 'pending' && !processing && (
+                  <button
+                    onClick={() => onRemove(file.id)}
+                    className="p-2 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                    title="Remove from queue"
+                  >
+                    <XCircle className="w-4 h-4" />
+                  </button>
                 )}
               </div>
-
-              {file.status === 'pending' && !processing && (
-                <button
-                  onClick={() => onRemove(file.id)}
-                  className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                  title="Remove from queue"
-                >
-                  <XCircle className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
-    </div>
+    </Card>
   );
 }

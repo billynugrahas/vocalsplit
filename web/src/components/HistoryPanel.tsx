@@ -1,7 +1,9 @@
-import { History, Trash2, Download, ExternalLink } from 'lucide-react';
+import { History, Trash2, Download, Music, Clock } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import type { HistoryItem } from '../types';
-import { formatTimestamp } from '../lib/utils';
 import { cn } from '../lib/utils';
+import { Card } from './ui/Card';
+import { Button } from './ui/Button';
 
 interface HistoryPanelProps {
   history: HistoryItem[];
@@ -13,100 +15,83 @@ interface HistoryPanelProps {
 export function HistoryPanel({ history, onClear, onRemove, className }: HistoryPanelProps) {
   if (history.length === 0) {
     return (
-      <div className={cn('bg-white rounded-xl shadow-lg p-6', className)}>
-        <div className="flex items-center gap-2 mb-4">
-          <History className="w-5 h-5 text-gray-700" />
-          <h2 className="text-lg font-semibold text-gray-800">History</h2>
+      <Card className={cn('p-8 flex flex-col items-center justify-center text-center text-slate-400', className)} variant="glass">
+        <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
+          <History className="w-8 h-8 opacity-50" />
         </div>
-        <p className="text-sm text-gray-500 text-center py-4">
-          No processed files yet
-        </p>
-      </div>
+        <p className="text-lg font-medium text-white mb-1">No history yet</p>
+        <p className="text-sm">Processed files will appear here</p>
+      </Card>
     );
   }
 
-  const handleDownload = (url: string, fileName: string) => {
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `vocals-${fileName}`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  };
-
   return (
-    <div className={cn('bg-white rounded-xl shadow-lg overflow-hidden', className)}>
-      <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+    <Card className={cn('overflow-hidden flex flex-col', className)} variant="glass">
+      <div className="p-4 border-b border-white/10 flex items-center justify-between bg-black/20">
         <div className="flex items-center gap-2">
-          <History className="w-5 h-5 text-gray-700" />
-          <h2 className="text-lg font-semibold text-gray-800">
-            History ({history.length})
-          </h2>
+          <History className="w-5 h-5 text-indigo-400" />
+          <h2 className="text-lg font-semibold text-white">History</h2>
         </div>
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={onClear}
-          className="px-3 py-1.5 text-sm text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors flex items-center gap-1.5"
+          className="text-slate-400 hover:text-rose-400 hover:bg-rose-500/10"
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 className="w-4 h-4 mr-1.5" />
           Clear
-        </button>
+        </Button>
       </div>
 
-      <div className="divide-y divide-gray-100 max-h-[500px] overflow-y-auto">
-        {history.map((item) => (
-          <div
-            key={item.id}
-            className="p-4 hover:bg-gray-50 transition-colors"
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center flex-shrink-0">
-                <Download className="w-5 h-5 text-white" />
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800 truncate">
+      <div className="divide-y divide-white/5 max-h-[300px] overflow-y-auto custom-scrollbar">
+        <AnimatePresence initial={false} mode="popLayout">
+          {history.map((item) => (
+            <motion.div
+              key={item.id}
+              layout
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="p-4 hover:bg-white/5 transition-colors group"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="mt-1 w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center flex-shrink-0">
+                    <Music className="w-4 h-4 text-indigo-400" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-white truncate text-ellipsis max-w-[200px] sm:max-w-xs">
                       {item.fileName}
                     </p>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      {formatTimestamp(item.timestamp)}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => handleDownload(item.vocalsUrl, item.originalName)}
-                      className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                      title="Download vocals"
-                    >
-                      <Download className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => onRemove(item.id)}
-                      className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                      title="Remove from history"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-2 mt-1 text-xs text-slate-400">
+                      <Clock className="w-3 h-3" />
+                      <span>{new Date(item.timestamp).toLocaleString()}</span>
+                    </div>
                   </div>
                 </div>
 
-                <a
-                  href={item.vocalsUrl}
-                  download
-                  className="inline-flex items-center gap-1 mt-2 text-xs text-blue-600 hover:text-blue-700 hover:underline"
-                >
-                  <ExternalLink className="w-3 h-3" />
-                  {item.vocalsUrl.length > 50
-                    ? `...${item.vocalsUrl.slice(-47)}`
-                    : item.vocalsUrl}
-                </a>
+                <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <a
+                    href={item.vocalsUrl}
+                    download={item.fileName}
+                    className="p-2 text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-lg transition-colors"
+                    title="Download Vocals"
+                  >
+                    <Download className="w-4 h-4" />
+                  </a>
+                  <button
+                    onClick={() => onRemove(item.id)}
+                    className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                    title="Remove from history"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-            </div>
-          </div>
-        ))}
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
-    </div>
+    </Card>
   );
 }

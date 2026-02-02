@@ -1,6 +1,9 @@
 import { useRef, useEffect, useState } from 'react';
-import { Play, Pause, Download, Volume2 } from 'lucide-react';
+import { Play, Pause, Download, Volume2, VolumeX, Maximize2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { cn } from '../lib/utils';
+import { Card } from './ui/Card';
+import { Button } from './ui/Button';
 
 interface AudioPlayerProps {
   src: string;
@@ -15,6 +18,7 @@ export function AudioPlayer({ src, label, downloadLabel, className }: AudioPlaye
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [volume, setVolume] = useState(1);
+  const [isMuted, setIsMuted] = useState(false);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -47,6 +51,14 @@ export function AudioPlayer({ src, label, downloadLabel, className }: AudioPlaye
     setIsPlaying(!isPlaying);
   };
 
+  const toggleMute = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.muted = !isMuted;
+    setIsMuted(!isMuted);
+  };
+
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -63,6 +75,7 @@ export function AudioPlayer({ src, label, downloadLabel, className }: AudioPlaye
     const newVolume = parseFloat(e.target.value);
     audio.volume = newVolume;
     setVolume(newVolume);
+    setIsMuted(newVolume === 0);
   };
 
   const formatTime = (time: number): string => {
@@ -82,68 +95,98 @@ export function AudioPlayer({ src, label, downloadLabel, className }: AudioPlaye
   };
 
   return (
-    <div className={cn('bg-white rounded-xl shadow-lg p-4', className)}>
+    <Card className={cn('p-4 overflow-hidden relative group', className)} variant="glass">
       <audio ref={audioRef} src={src} />
 
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-gray-800 truncate flex-1">{label}</h3>
-        <button
-          onClick={handleDownload}
-          className="ml-2 p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-          title="Download"
-        >
-          <Download className="w-4 h-4" />
-        </button>
+      {/* Background Visualizer Effect */}
+      <div className="absolute inset-x-0 bottom-0 h-16 flex items-end justify-around opacity-20 pointer-events-none gap-1 px-4">
+        {Array.from({ length: 20 }).map((_, i) => (
+          <motion.div
+            key={i}
+            className="w-full bg-indigo-500 rounded-t-sm"
+            animate={{
+              height: isPlaying ? [`${Math.random() * 80 + 20}%`, `${Math.random() * 80 + 20}%`] : '10%'
+            }}
+            transition={{
+              duration: 0.2,
+              repeat: Infinity,
+              repeatType: "reverse",
+              delay: i * 0.05
+            }}
+          />
+        ))}
       </div>
 
-      {/* Progress bar */}
-      <div className="mb-3">
-        <input
-          type="range"
-          min="0"
-          max={duration || 0}
-          value={currentTime}
-          onChange={handleSeek}
-          className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
-        />
-        <div className="flex justify-between text-xs text-gray-500 mt-1">
-          <span>{formatTime(currentTime)}</span>
-          <span>{formatTime(duration)}</span>
+      <div className="relative z-10 flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3 overflow-hidden">
+            <div className={cn(
+              "w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300",
+              isPlaying ? "bg-indigo-500 shadow-[0_0_15px_rgba(99,102,241,0.5)] animate-spin-slow" : "bg-white/10"
+            )}>
+              <Maximize2 className="w-5 h-5 text-white" />
+            </div>
+            <h3 className="text-sm font-semibold text-white truncate max-w-[200px]">{label}</h3>
+          </div>
+          <Button
+            onClick={handleDownload}
+            variant="ghost"
+            size="sm"
+            className="text-slate-400 hover:text-indigo-400"
+            title="Download"
+          >
+            <Download className="w-4 h-4" />
+          </Button>
         </div>
-      </div>
 
-      {/* Controls */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={togglePlay}
-          className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white py-2.5 px-4 rounded-lg font-medium hover:opacity-90 transition-opacity"
-        >
-          {isPlaying ? (
-            <>
-              <Pause className="w-5 h-5" />
-              Pause
-            </>
-          ) : (
-            <>
-              <Play className="w-5 h-5" />
-              Play
-            </>
-          )}
-        </button>
-
-        <div className="flex items-center gap-2">
-          <Volume2 className="w-4 h-4 text-gray-600" />
+        <div className="space-y-2">
           <input
             type="range"
             min="0"
-            max="1"
-            step="0.1"
-            value={volume}
-            onChange={handleVolumeChange}
-            className="w-16 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+            max={duration || 0}
+            value={currentTime}
+            onChange={handleSeek}
+            className="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500 hover:accent-indigo-400 transition-all"
           />
+          <div className="flex justify-between text-xs text-slate-400 font-mono">
+            <span>{formatTime(currentTime)}</span>
+            <span>{formatTime(duration)}</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <Button
+            onClick={togglePlay}
+            className="flex-1"
+            variant={isPlaying ? "secondary" : "primary"}
+          >
+            {isPlaying ? (
+              <>
+                <Pause className="w-4 h-4 mr-2" /> Pause
+              </>
+            ) : (
+              <>
+                <Play className="w-4 h-4 mr-2" /> Play
+              </>
+            )}
+          </Button>
+
+          <div className="flex items-center gap-2 w-24 group/vol">
+            <button onClick={toggleMute} className="text-slate-400 hover:text-white transition-colors">
+              {isMuted || volume === 0 ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+            </button>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={isMuted ? 0 : volume}
+              onChange={handleVolumeChange}
+              className="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500 opacity-0 group-hover/vol:opacity-100 transition-opacity"
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

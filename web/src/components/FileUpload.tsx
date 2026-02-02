@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Upload, Music, AlertCircle } from 'lucide-react';
+import { Upload, Music, AlertCircle, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
 
 interface FileUploadProps {
@@ -46,75 +47,106 @@ export function FileUpload({ onFilesAdded, disabled = false, className }: FileUp
 
   return (
     <div className={cn('w-full', className)}>
-      <div
-        {...getRootProps()}
-        className={cn(
-          'relative border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all duration-200',
-          'min-h-[200px] flex flex-col items-center justify-center',
-          isDragActive && !isDragReject && 'border-blue-500 bg-blue-50 scale-105',
-          isDragReject && 'border-red-500 bg-red-50',
-          !isDragActive && !isDragReject && 'border-gray-300 hover:border-gray-400',
-          disabled && 'opacity-50 cursor-not-allowed'
-        )}
+      <motion.div
+        whileHover={!disabled ? { scale: 1.01 } : undefined}
+        whileTap={!disabled ? { scale: 0.99 } : undefined}
       >
-        <input {...getInputProps()} />
-
-        <div className="flex flex-col items-center gap-4">
-          {isDragReject ? (
-            <>
-              <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center">
-                <AlertCircle className="w-8 h-8 text-red-600" />
-              </div>
-              <div>
-                <p className="text-lg font-semibold text-red-700">Invalid file type</p>
-                <p className="text-sm text-red-600">Please drop MP3 files only</p>
-              </div>
-            </>
-          ) : isDragActive ? (
-            <>
-              <div className="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center animate-bounce">
-                <Music className="w-8 h-8 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-lg font-semibold text-blue-700">Drop your audio files</p>
-                <p className="text-sm text-blue-600">Release to add to queue</p>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shadow-lg">
-                <Upload className="w-8 h-8 text-white" />
-              </div>
-              <div>
-                <p className="text-lg font-semibold text-gray-700">
-                  Drop MP3 files here
-                </p>
-                <p className="text-sm text-gray-500 mt-1">
-                  or click to browse
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2 justify-center mt-2">
-                <span className="px-3 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
-                  MP3 only
-                </span>
-                <span className="px-3 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
-                  Max 50MB
-                </span>
-                <span className="px-3 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
-                  Multiple files
-                </span>
-              </div>
-            </>
+        <div
+          {...getRootProps()}
+          className={cn(
+            'relative p-12 text-center cursor-pointer transition-all duration-300 min-h-[300px] flex flex-col items-center justify-center border-dashed border-2 rounded-2xl overflow-hidden glass-panel',
+            isDragActive && !isDragReject && 'border-violet-500 bg-violet-500/10 shadow-[0_0_30px_rgba(139,92,246,0.3)]',
+            isDragReject && 'border-rose-500 bg-rose-500/10',
+            !isDragActive && !isDragReject && 'border-white/10 hover:border-white/20 hover:bg-white/5',
+            disabled && 'opacity-50 cursor-not-allowed'
           )}
-        </div>
-      </div>
+        >
+          <input {...getInputProps()} />
 
-      {error && (
-        <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2">
-          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-red-700">{error}</p>
+          <div className="flex flex-col items-center gap-6 relative z-10">
+            {isDragReject ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="flex flex-col items-center gap-4"
+              >
+                <div className="w-20 h-20 rounded-full bg-rose-500/20 flex items-center justify-center border border-rose-500/30">
+                  <AlertCircle className="w-10 h-10 text-rose-400" />
+                </div>
+                <div>
+                  <p className="text-xl font-bold text-rose-300">Invalid file type</p>
+                  <p className="text-sm text-rose-200/70">MP3 files only, please</p>
+                </div>
+              </motion.div>
+            ) : isDragActive ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="flex flex-col items-center gap-4"
+              >
+                <div className="w-20 h-20 rounded-full bg-violet-500/20 flex items-center justify-center border border-violet-500/30 animate-pulse">
+                  <Sparkles className="w-10 h-10 text-violet-400" />
+                </div>
+                <div>
+                  <p className="text-xl font-bold text-violet-300">Drop it like it's hot</p>
+                  <p className="text-sm text-violet-200/70">Release to start the magic</p>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="flex flex-col items-center gap-6"
+              >
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-violet-600 to-indigo-600 rounded-full blur-xl opacity-40 animate-pulse-glow" />
+                  <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center shadow-2xl shadow-indigo-500/30 border border-white/20 relative z-10">
+                    <Music className="w-12 h-12 text-white" />
+                  </div>
+                  <div className="absolute -bottom-2 -right-2 bg-indigo-500 rounded-full p-2 border-4 border-[#1e1b4b]">
+                    <Upload className="w-5 h-5 text-white" />
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-2xl font-bold text-white mb-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
+                    Upload your tracks
+                  </p>
+                  <p className="text-base text-slate-400">
+                    Drag and drop MP3 files here, or click to browse
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-3 justify-center mt-4">
+                  <span className="px-4 py-1.5 bg-white/5 border border-white/10 text-slate-300 text-xs font-medium rounded-full backdrop-blur-sm">
+                    MP3 format
+                  </span>
+                  <span className="px-4 py-1.5 bg-white/5 border border-white/10 text-slate-300 text-xs font-medium rounded-full backdrop-blur-sm">
+                    Max 50MB
+                  </span>
+                  <span className="px-4 py-1.5 bg-white/5 border border-white/10 text-slate-300 text-xs font-medium rounded-full backdrop-blur-sm">
+                    Batch upload
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </div>
         </div>
-      )}
+      </motion.div>
+
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="mt-4 p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl flex items-start gap-3 backdrop-blur-sm"
+          >
+            <AlertCircle className="w-5 h-5 text-rose-400 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-rose-200">{error}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

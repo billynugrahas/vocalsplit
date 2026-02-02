@@ -1,11 +1,13 @@
+import { motion } from 'framer-motion';
 import { cn } from '../lib/utils';
+import { Badge } from './ui/Badge';
 
 interface ProgressBarProps {
   progress: number;
   label?: string;
   showPercentage?: boolean;
   className?: string;
-  variant?: 'default' | 'slim';
+  variant?: 'default' | 'slim' | 'neon';
 }
 
 export function ProgressBar({
@@ -26,36 +28,44 @@ export function ProgressBar({
         )}>
           {label && (
             <span className={cn(
-              'text-sm font-medium',
-              variant === 'slim' ? 'text-xs text-gray-600' : 'text-gray-700'
+              'font-medium tracking-wide',
+              variant === 'slim' ? 'text-xs text-slate-400' : 'text-sm text-slate-300'
             )}>
               {label}
             </span>
           )}
           {showPercentage && (
-            <span className={cn(
-              'text-sm font-mono',
-              variant === 'slim' ? 'text-xs text-gray-600' : 'text-gray-700'
-            )}>
+            <Badge variant="info" className="font-mono">
               {Math.round(clampedProgress)}%
-            </span>
+            </Badge>
           )}
         </div>
       )}
       <div
         className={cn(
-          'w-full bg-gray-200 rounded-full overflow-hidden',
-          variant === 'slim' ? 'h-1.5' : 'h-3'
+          'w-full bg-slate-700/50 rounded-full overflow-hidden backdrop-blur-sm',
+          variant === 'slim' ? 'h-1.5' : 'h-3',
+          variant === 'neon' && 'h-4 bg-black/50 border border-white/10'
         )}
       >
-        <div
+        <motion.div
+          initial={{ width: 0 }}
+          animate={{ width: `${clampedProgress}%` }}
+          transition={{ type: 'spring', bounce: 0, duration: 0.5 }}
           className={cn(
-            'h-full transition-all duration-300 ease-out rounded-full',
-            'bg-gradient-to-r from-blue-500 to-purple-500',
-            'animate-pulse-slow'
+            'h-full rounded-full relative overflow-hidden',
+            variant === 'neon'
+              ? 'bg-gradient-to-r from-violet-600 via-fuchsia-500 to-indigo-600 shadow-[0_0_15px_rgba(139,92,246,0.6)]'
+              : 'bg-gradient-to-r from-blue-500 to-purple-500',
           )}
-          style={{ width: `${clampedProgress}%` }}
-        />
+        >
+          {/* Shimmer effect */}
+          <motion.div
+            animate={{ x: ['100%', '-100%'] }}
+            transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+          />
+        </motion.div>
       </div>
     </div>
   );

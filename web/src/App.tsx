@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { Music, Sparkles, Zap } from 'lucide-react';
+import { Music, Sparkles, Zap, Layers, Github } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { FileUpload } from './components/FileUpload';
 import { FileList } from './components/FileList';
 import { AudioPlayer } from './components/AudioPlayer';
 import { HistoryPanel } from './components/HistoryPanel';
 import { ProgressBar } from './components/ProgressBar';
+import { Button } from './components/ui/Button';
+import { Card } from './components/ui/Card';
 import { useAudioUpload } from './hooks/useAudioUpload';
 import { useHistory } from './hooks/useHistory';
 import { useProgress } from './hooks/useProgress';
@@ -58,117 +61,194 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen py-8 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen py-6 px-4 relative overflow-hidden text-slate-200">
+      {/* Background Ambience */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-violet-900/20 rounded-full blur-[120px] animate-float" />
+        <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[30%] bg-indigo-900/20 rounded-full blur-[100px] animate-float" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-[30%] right-[20%] w-[20%] h-[20%] bg-pink-900/10 rounded-full blur-[80px] animate-float" style={{ animationDelay: '4s' }} />
+      </div>
+
+      <div className="max-w-7xl mx-auto relative z-10">
         {/* Header */}
-        <header className="text-center mb-8">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg">
-              <Music className="w-7 h-7 text-white" />
-            </div>
-            <h1 className="text-4xl font-bold text-white">Spleeter Vocal Separator</h1>
-          </div>
-          <p className="text-white/90 text-lg max-w-2xl mx-auto">
-            Extract vocals from any MP3 file using AI-powered source separation
-          </p>
-          <div className="flex items-center justify-center gap-4 mt-4">
-            <div className="flex items-center gap-1.5 text-white/80 text-sm">
-              <Sparkles className="w-4 h-4" />
-              <span>AI-Powered</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-white/80 text-sm">
+        <header className="mb-12 flex flex-col items-center text-center">
+          <motion.div
+            initial={{ y: -20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-indigo-300 mb-6 backdrop-blur-md"
+          >
+            <Sparkles className="w-3 h-3" />
+            <span>Next-Gen Vocal Isolation</span>
+          </motion.div>
+
+          <motion.h1
+            initial={{ y: -20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.1 }}
+            className="text-5xl md:text-7xl font-bold text-white tracking-tight mb-4"
+          >
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-indigo-400">
+              Spleeter
+            </span>
+            <span className="ml-4">Web</span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ y: -20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="text-lg text-slate-400 max-w-2xl mx-auto mb-8"
+          >
+            Unleash the hidden vocals in your music with professional-grade AI separation.
+            Drag, drop, and let the algorithm do the magic.
+          </motion.p>
+
+          <motion.div
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="flex flex-wrap gap-4 justify-center"
+          >
+            <div className="flex items-center gap-2 px-4 py-2 bg-indigo-500/10 rounded-lg border border-indigo-500/20 text-indigo-200">
               <Zap className="w-4 h-4" />
-              <span>Fast Processing</span>
+              <span className="text-sm font-medium">Lightning Fast</span>
             </div>
-            <div className="flex items-center gap-1.5 text-white/80 text-sm">
+            <div className="flex items-center gap-2 px-4 py-2 bg-fuchsia-500/10 rounded-lg border border-fuchsia-500/20 text-fuchsia-200">
+              <Layers className="w-4 h-4" />
+              <span className="text-sm font-medium">2-Stem Model</span>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2 bg-violet-500/10 rounded-lg border border-violet-500/20 text-violet-200">
               <Music className="w-4 h-4" />
-              <span>High Quality</span>
+              <span className="text-sm font-medium">High Fidelity</span>
             </div>
-          </div>
+          </motion.div>
         </header>
 
         {/* Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column: Upload and Queue */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-8">
             {/* Upload Zone */}
-            <FileUpload
-              onFilesAdded={addFiles}
-              disabled={processing}
-              className="bg-white/95 backdrop-blur-sm"
-            />
+            <section>
+              <FileUpload
+                onFilesAdded={addFiles}
+                disabled={processing}
+                className="shadow-2xl shadow-indigo-500/10"
+              />
+            </section>
 
             {/* Queue */}
-            {files.length > 0 && (
-              <FileList
-                files={files}
-                onRemove={removeFile}
-                onClearAll={clearAll}
-                processing={processing}
-              />
-            )}
+            <AnimatePresence>
+              {files.length > 0 && (
+                <motion.section
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                >
+                  <FileList
+                    files={files}
+                    onRemove={removeFile}
+                    onClearAll={clearAll}
+                    processing={processing}
+                  />
+                </motion.section>
+              )}
+            </AnimatePresence>
 
             {/* Progress Section */}
-            {(processing || progress > 0) && (
-              <div className="bg-white rounded-xl shadow-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                  Processing...
-                </h3>
-                <ProgressBar
-                  progress={progress}
-                  label={processingFileName || 'Processing files'}
-                  showPercentage
-                />
-                {currentFile && (
-                  <div className="mt-4 p-4 bg-blue-50 rounded-lg">
-                    <p className="text-sm text-blue-800">
-                      <span className="font-medium">Current:</span> {currentFile.name}
-                    </p>
-                  </div>
-                )}
-                <div className="mt-4 flex items-center justify-between text-sm">
-                  <span className="text-gray-600">
-                    {stats.completed} of {stats.total} files completed
-                  </span>
-                  {stats.error > 0 && (
-                    <span className="text-red-600">
-                      {stats.error} failed
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
+            <AnimatePresence>
+              {(processing || progress > 0) && (
+                <motion.section
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                >
+                  <Card variant="neon" className="p-6 relative overflow-hidden">
+                    <div className="flex justify-between items-center mb-4 relative z-10">
+                      <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
+                        Processing Queue
+                      </h3>
+                      <span className="text-xs text-indigo-300 font-mono">
+                        {stats.completed}/{stats.total} COMPLETED
+                      </span>
+                    </div>
+
+                    <ProgressBar
+                      progress={progress}
+                      label={processingFileName || 'Processing files...'}
+                      showPercentage
+                      variant="neon"
+                    />
+
+                    {currentFile && (
+                      <div className="mt-4 p-3 bg-white/5 rounded-lg border border-white/10 flex items-center justify-between">
+                        <div className="flex items-center gap-3 overflow-hidden">
+                          <div className="w-8 h-8 rounded bg-indigo-500/20 flex items-center justify-center">
+                            <Music className="w-4 h-4 text-indigo-300" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs text-slate-400 uppercase tracking-wider mb-0.5">Currently Extracting</p>
+                            <p className="text-sm font-medium text-white truncate">{currentFile.name}</p>
+                          </div>
+                        </div>
+                        <div className="h-2 w-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]" />
+                      </div>
+                    )}
+                  </Card>
+                </motion.section>
+              )}
+            </AnimatePresence>
 
             {/* Process Button */}
-            {files.some((f) => f.status === 'pending') && !processing && (
-              <button
-                onClick={handleProcessFiles}
-                className="w-full py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl hover:opacity-90 transition-all flex items-center justify-center gap-2"
-              >
-                <Sparkles className="w-5 h-5" />
-                Process {stats.pending} File{stats.pending !== 1 ? 's' : ''}
-              </button>
-            )}
+            <AnimatePresence>
+              {files.some((f) => f.status === 'pending') && !processing && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                >
+                  <Button
+                    onClick={handleProcessFiles}
+                    size="lg"
+                    className="w-full h-16 text-lg font-bold tracking-wide uppercase shadow-[0_0_20px_rgba(79,70,229,0.4)]"
+                  >
+                    <Sparkles className="w-5 h-5 mr-2 animate-pulse" />
+                    Start Extraction ({stats.pending})
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Results Section */}
             {files.some((f) => f.status === 'completed' && f.resultUrl) && (
-              <div className="bg-white rounded-xl shadow-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                  Results
-                </h3>
+              <section>
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+                  <span className="text-sm font-medium text-slate-400 uppercase tracking-widest">Results</span>
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {files
                     .filter((f) => f.status === 'completed' && f.resultUrl)
                     .map((file) => (
-                      <AudioPlayer
+                      <motion.div
                         key={file.id}
-                        src={file.resultUrl!}
-                        label={`${file.name.replace('.mp3', '')} - Vocals`}
-                        downloadLabel={`${file.name.replace('.mp3', '')}-vocals.mp3`}
-                      />
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                      >
+                        <AudioPlayer
+                          src={file.resultUrl!}
+                          label={`${file.name.replace('.mp3', '')} - Vocals`}
+                          downloadLabel={`${file.name.replace('.mp3', '')}-vocals.mp3`}
+                        />
+                      </motion.div>
                     ))}
                 </div>
-              </div>
+              </section>
             )}
           </div>
 
@@ -178,14 +258,24 @@ function App() {
               history={history}
               onClear={clearHistory}
               onRemove={removeFromHistory}
-              className="sticky top-6"
+              className="sticky top-6 shadow-2xl shadow-black/20"
             />
           </div>
         </div>
 
         {/* Footer */}
-        <footer className="mt-12 text-center text-white/70 text-sm">
-          <p>Powered by Spleeter & FastAPI • Built with React + Vite</p>
+        <footer className="mt-20 py-8 border-t border-white/5 text-center">
+          <p className="text-slate-500 text-sm flex items-center justify-center gap-2">
+            <span>Powered by</span>
+            <span className="text-indigo-400 font-medium">Spleeter</span>
+            <span>&</span>
+            <span className="text-violet-400 font-medium">React</span>
+          </p>
+          <div className="flex justify-center mt-4 space-x-4">
+            <a href="#" className="text-slate-600 hover:text-white transition-colors">
+              <Github className="w-5 h-5" />
+            </a>
+          </div>
         </footer>
       </div>
     </div>
