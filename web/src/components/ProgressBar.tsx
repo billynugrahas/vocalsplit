@@ -55,8 +55,8 @@ export function ProgressBar({
           className={cn(
             'h-full rounded-full relative overflow-hidden',
             variant === 'neon'
-              ? 'bg-gradient-to-r from-violet-600 via-fuchsia-500 to-indigo-600 shadow-[0_0_15px_rgba(139,92,246,0.6)]'
-              : 'bg-gradient-to-r from-blue-500 to-purple-500',
+              ? 'bg-white shadow-[0_0_15px_rgba(255,255,255,0.3)]'
+              : 'bg-gradient-to-r from-slate-400 to-slate-200',
           )}
         >
           {/* Shimmer effect */}

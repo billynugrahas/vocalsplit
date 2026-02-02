@@ -103,7 +103,7 @@ export function AudioPlayer({ src, label, downloadLabel, className }: AudioPlaye
         {Array.from({ length: 20 }).map((_, i) => (
           <motion.div
             key={i}
-            className="w-full bg-indigo-500 rounded-t-sm"
+            className="w-full bg-slate-600/50 rounded-t-sm"
             animate={{
               height: isPlaying ? [`${Math.random() * 80 + 20}%`, `${Math.random() * 80 + 20}%`] : '10%'
             }}
@@ -122,9 +122,9 @@ export function AudioPlayer({ src, label, downloadLabel, className }: AudioPlaye
           <div className="flex items-center gap-3 overflow-hidden">
             <div className={cn(
               "w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300",
-              isPlaying ? "bg-indigo-500 shadow-[0_0_15px_rgba(99,102,241,0.5)] animate-spin-slow" : "bg-white/10"
+              isPlaying ? "bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.3)] animate-spin-slow" : "bg-white/10"
             )}>
-              <Maximize2 className="w-5 h-5 text-white" />
+              <Maximize2 className={cn("w-5 h-5", isPlaying ? "text-black" : "text-white")} />
             </div>
             <h3 className="text-sm font-semibold text-white truncate max-w-[200px]">{label}</h3>
           </div>
@@ -132,7 +132,7 @@ export function AudioPlayer({ src, label, downloadLabel, className }: AudioPlaye
             onClick={handleDownload}
             variant="ghost"
             size="sm"
-            className="text-slate-400 hover:text-indigo-400"
+            className="text-slate-400 hover:text-white"
             title="Download"
           >
             <Download className="w-4 h-4" />
@@ -146,7 +146,7 @@ export function AudioPlayer({ src, label, downloadLabel, className }: AudioPlaye
             max={duration || 0}
             value={currentTime}
             onChange={handleSeek}
-            className="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500 hover:accent-indigo-400 transition-all"
+            className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-white hover:accent-slate-200 transition-all"
           />
           <div className="flex justify-between text-xs text-slate-400 font-mono">
             <span>{formatTime(currentTime)}</span>
@@ -182,7 +182,7 @@ export function AudioPlayer({ src, label, downloadLabel, className }: AudioPlaye
               step="0.05"
               value={isMuted ? 0 : volume}
               onChange={handleVolumeChange}
-              className="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500 opacity-0 group-hover/vol:opacity-100 transition-opacity"
+              className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-white opacity-0 group-hover/vol:opacity-100 transition-opacity"
             />
           </div>
         </div>

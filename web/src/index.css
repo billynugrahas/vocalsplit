@@ -1,21 +1,42 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-primary: #8b5cf6;
-  --color-brand-secondary: #ec4899;
-  --color-brand-accent: #6366f1;
-  
+  --color-brand-primary: #f8fafc;
+  /* slate-50 */
+  --color-brand-secondary: #94a3b8;
+  /* slate-400 */
+  --color-brand-accent: #334155;
+  /* slate-700 */
+
   --animate-float: float 6s ease-in-out infinite;
   --animate-pulse-glow: pulse-glow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  
+
   @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-20px); }
+
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-20px);
+    }
   }
-  
+
   @keyframes pulse-glow {
-    0%, 100% { opacity: 1; transform: scale(1); filter: brightness(1); }
-    50% { opacity: .8; transform: scale(1.05); filter: brightness(1.2); }
+
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+      filter: brightness(1);
+    }
+
+    50% {
+      opacity: .8;
+      transform: scale(1.05);
+      filter: brightness(1.2);
+    }
   }
 }
 
@@ -32,7 +53,8 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #09090b 0%, #000000 100%);
+  /* Zinc-950 to Black */
 }
 
 @layer utilities {

@@ -25,9 +25,9 @@ export function FileList({ files, onRemove, onClearAll, processing = false, clas
     <Card className={cn('overflow-hidden flex flex-col', className)} variant="glass">
       <div className="p-4 border-b border-white/10 flex items-center justify-between bg-black/20">
         <div className="flex items-center gap-2">
-          <ListMusic className="w-5 h-5 text-indigo-400" />
+          <ListMusic className="w-5 h-5 text-white" />
           <h2 className="text-lg font-semibold text-white">
-            Processing Queue <span className="text-indigo-400">({files.length})</span>
+            Processing Queue <span className="text-slate-400">({files.length})</span>
           </h2>
         </div>
         {!processing && files.length > 0 && (
@@ -54,20 +54,20 @@ export function FileList({ files, onRemove, onClearAll, processing = false, clas
               exit={{ opacity: 0, x: 20 }}
               className={cn(
                 'p-4 transition-colors group',
-                file.status === 'processing' ? 'bg-indigo-500/10' : 'hover:bg-white/5'
+                file.status === 'processing' ? 'bg-white/5' : 'hover:bg-white/5'
               )}
             >
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0 mt-1">
                   {file.status === 'processing' ? (
                     <div className="relative">
-                      <div className="absolute inset-0 bg-indigo-500 rounded-full blur animate-pulse" />
-                      <div className="relative w-8 h-8 rounded-full bg-indigo-900 border border-indigo-500/50 flex items-center justify-center">
+                      <div className="absolute inset-0 bg-white rounded-full blur animate-pulse" />
+                      <div className="relative w-8 h-8 rounded-full bg-black border border-white/20 flex items-center justify-center">
                         <motion.div
                           animate={{ rotate: 360 }}
                           transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
                         >
-                          <Clock className="w-4 h-4 text-indigo-300" />
+                          <Clock className="w-4 h-4 text-white" />
                         </motion.div>
                       </div>
                     </div>
@@ -135,8 +135,8 @@ export function FileList({ files, onRemove, onClearAll, processing = false, clas
                         className="opacity-90"
                       />
                       <div className="flex justify-between items-center mt-1">
-                        <span className="text-[10px] text-indigo-300 uppercase tracking-wider font-semibold">Separating Vocals</span>
-                        <span className="text-xs text-indigo-200 font-mono">{Math.round(file.progress)}%</span>
+                        <span className="text-[10px] text-slate-300 uppercase tracking-wider font-semibold">Separating Vocals</span>
+                        <span className="text-xs text-slate-400 font-mono">{Math.round(file.progress)}%</span>
                       </div>
                     </div>
                   )}

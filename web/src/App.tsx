@@ -64,9 +64,9 @@ function App() {
     <div className="min-h-screen py-6 px-4 relative overflow-hidden text-slate-200">
       {/* Background Ambience */}
       <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-violet-900/20 rounded-full blur-[120px] animate-float" />
-        <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[30%] bg-indigo-900/20 rounded-full blur-[100px] animate-float" style={{ animationDelay: '2s' }} />
-        <div className="absolute top-[30%] right-[20%] w-[20%] h-[20%] bg-pink-900/10 rounded-full blur-[80px] animate-float" style={{ animationDelay: '4s' }} />
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-slate-800/20 rounded-full blur-[120px] animate-float" />
+        <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[30%] bg-zinc-800/20 rounded-full blur-[100px] animate-float" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-[30%] right-[20%] w-[20%] h-[20%] bg-neutral-800/10 rounded-full blur-[80px] animate-float" style={{ animationDelay: '4s' }} />
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
@@ -76,7 +76,7 @@ function App() {
             initial={{ y: -20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.8 }}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-indigo-300 mb-6 backdrop-blur-md"
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-slate-300 mb-6 backdrop-blur-md"
           >
             <Sparkles className="w-3 h-3" />
             <span>Next-Gen Vocal Isolation</span>
@@ -88,7 +88,8 @@ function App() {
             transition={{ duration: 0.8, delay: 0.1 }}
             className="text-5xl md:text-7xl font-bold text-white tracking-tight mb-4"
           >
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-indigo-400">
+            {/* <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-indigo-400"> */}
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-300 to-slate-500">
               Spleeter
             </span>
             <span className="ml-4">Web</span>
@@ -110,15 +111,15 @@ function App() {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="flex flex-wrap gap-4 justify-center"
           >
-            <div className="flex items-center gap-2 px-4 py-2 bg-indigo-500/10 rounded-lg border border-indigo-500/20 text-indigo-200">
+            <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-lg border border-white/10 text-slate-200">
               <Zap className="w-4 h-4" />
               <span className="text-sm font-medium">Lightning Fast</span>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-fuchsia-500/10 rounded-lg border border-fuchsia-500/20 text-fuchsia-200">
+            <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-lg border border-white/10 text-slate-200">
               <Layers className="w-4 h-4" />
               <span className="text-sm font-medium">2-Stem Model</span>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-violet-500/10 rounded-lg border border-violet-500/20 text-violet-200">
+            <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-lg border border-white/10 text-slate-200">
               <Music className="w-4 h-4" />
               <span className="text-sm font-medium">High Fidelity</span>
             </div>
@@ -134,7 +135,7 @@ function App() {
               <FileUpload
                 onFilesAdded={addFiles}
                 disabled={processing}
-                className="shadow-2xl shadow-indigo-500/10"
+                className="shadow-2xl shadow-black/30"
               />
             </section>
 
@@ -167,10 +168,10 @@ function App() {
                   <Card variant="neon" className="p-6 relative overflow-hidden">
                     <div className="flex justify-between items-center mb-4 relative z-10">
                       <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
+                        <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
                         Processing Queue
                       </h3>
-                      <span className="text-xs text-indigo-300 font-mono">
+                      <span className="text-xs text-slate-400 font-mono">
                         {stats.completed}/{stats.total} COMPLETED
                       </span>
                     </div>
@@ -185,15 +186,15 @@ function App() {
                     {currentFile && (
                       <div className="mt-4 p-3 bg-white/5 rounded-lg border border-white/10 flex items-center justify-between">
                         <div className="flex items-center gap-3 overflow-hidden">
-                          <div className="w-8 h-8 rounded bg-indigo-500/20 flex items-center justify-center">
-                            <Music className="w-4 h-4 text-indigo-300" />
+                          <div className="w-8 h-8 rounded bg-white/10 flex items-center justify-center">
+                            <Music className="w-4 h-4 text-slate-300" />
                           </div>
                           <div className="min-w-0">
                             <p className="text-xs text-slate-400 uppercase tracking-wider mb-0.5">Currently Extracting</p>
                             <p className="text-sm font-medium text-white truncate">{currentFile.name}</p>
                           </div>
                         </div>
-                        <div className="h-2 w-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]" />
+                        <div className="h-2 w-2 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.6)]" />
                       </div>
                     )}
                   </Card>
@@ -212,7 +213,7 @@ function App() {
                   <Button
                     onClick={handleProcessFiles}
                     size="lg"
-                    className="w-full h-16 text-lg font-bold tracking-wide uppercase shadow-[0_0_20px_rgba(79,70,229,0.4)]"
+                    className="w-full h-16 text-lg font-bold tracking-wide uppercase shadow-[0_0_20px_rgba(255,255,255,0.2)] bg-white text-black hover:bg-slate-200"
                   >
                     <Sparkles className="w-5 h-5 mr-2 animate-pulse" />
                     Start Extraction ({stats.pending})
@@ -267,9 +268,9 @@ function App() {
         <footer className="mt-20 py-8 border-t border-white/5 text-center">
           <p className="text-slate-500 text-sm flex items-center justify-center gap-2">
             <span>Powered by</span>
-            <span className="text-indigo-400 font-medium">Spleeter</span>
+            <span className="text-white font-medium">Spleeter</span>
             <span>&</span>
-            <span className="text-violet-400 font-medium">React</span>
+            <span className="text-slate-400 font-medium">React</span>
           </p>
           <div className="flex justify-center mt-4 space-x-4">
             <a href="#" className="text-slate-600 hover:text-white transition-colors">

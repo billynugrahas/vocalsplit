@@ -29,7 +29,7 @@ export function HistoryPanel({ history, onClear, onRemove, className }: HistoryP
     <Card className={cn('overflow-hidden flex flex-col', className)} variant="glass">
       <div className="p-4 border-b border-white/10 flex items-center justify-between bg-black/20">
         <div className="flex items-center gap-2">
-          <History className="w-5 h-5 text-indigo-400" />
+          <History className="w-5 h-5 text-white" />
           <h2 className="text-lg font-semibold text-white">History</h2>
         </div>
         <Button
@@ -56,8 +56,8 @@ export function HistoryPanel({ history, onClear, onRemove, className }: HistoryP
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3 min-w-0">
-                  <div className="mt-1 w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center flex-shrink-0">
-                    <Music className="w-4 h-4 text-indigo-400" />
+                  <div className="mt-1 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
+                    <Music className="w-4 h-4 text-white" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-white truncate text-ellipsis max-w-[200px] sm:max-w-xs">
@@ -74,7 +74,7 @@ export function HistoryPanel({ history, onClear, onRemove, className }: HistoryP
                   <a
                     href={item.vocalsUrl}
                     download={item.fileName}
-                    className="p-2 text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-lg transition-colors"
+                    className="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
                     title="Download Vocals"
                   >
                     <Download className="w-4 h-4" />

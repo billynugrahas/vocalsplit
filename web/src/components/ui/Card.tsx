@@ -17,7 +17,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
         const variants = {
             default: 'bg-slate-800 border border-slate-700',
             glass: 'glass-panel text-white',
-            neon: 'bg-black/40 border border-indigo-500/50 shadow-[0_0_15px_-3px_rgba(99,102,241,0.2)] backdrop-blur-md',
+            neon: 'bg-black/40 border border-white/20 shadow-[0_0_15px_-3px_rgba(255,255,255,0.1)] backdrop-blur-md',
         };
 
         return (

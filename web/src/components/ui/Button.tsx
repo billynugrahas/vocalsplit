@@ -20,10 +20,10 @@ export const Button = React.forwardRef<HTMLButtonElement, MotionButtonProps>(
     ({ className, variant = 'primary', size = 'md', isLoading, children, ...props }, ref) => {
 
         const variants = {
-            primary: 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-lg shadow-indigo-500/30 border border-white/10',
-            secondary: 'bg-white/10 hover:bg-white/20 text-white border border-white/10 backdrop-blur-sm',
-            ghost: 'hover:bg-white/5 text-slate-300 hover:text-white',
-            glass: 'glass text-white shadow-lg shadow-black/10 hover:bg-white/10',
+            primary: 'bg-white hover:bg-slate-200 text-black shadow-lg shadow-white/10 border border-transparent font-semibold',
+            secondary: 'bg-white/5 hover:bg-white/10 text-white border border-white/10 backdrop-blur-sm',
+            ghost: 'hover:bg-white/5 text-slate-400 hover:text-white',
+            glass: 'glass text-white shadow-lg shadow-black/20 hover:bg-white/5',
         };
 
         const sizes = {
