@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  spleeter-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: spleeter-vocal-api:latest
+    container_name: spleeter-vocal-api
+    ports:
+      - "5555:5555"
+    environment:
+      - MAX_UPLOAD_SIZE_MB=50
+      - MODEL_TYPE=2stems
+      - PORT=5555
+    volumes:
+      # Optional: Mount local volume for persistent storage
+      - ./temp:/temp
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5555/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

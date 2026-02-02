@@ -1,0 +1,320 @@
+"""
+Spleeter Vocal Separator API
+FastAPI application for extracting vocals from audio files
+"""
+
+import os
+import uuid
+from pathlib import Path
+from typing import Optional
+
+from fastapi import FastAPI, File, UploadFile, HTTPException, Form
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+
+from .separator import separate_vocals
+from .utils import validate_audio_file, cleanup_file, get_file_size
+
+# Configuration
+MAX_UPLOAD_SIZE = int(os.getenv("MAX_UPLOAD_SIZE_MB", "50")) * 1024 * 1024  # Convert to bytes
+PORT = int(os.getenv("PORT", "5555"))
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", "/tmp/uploads"))
+OUTPUT_DIR = Path(os.getenv("OUTPUT_DIR", "/tmp/outputs"))
+
+# Ensure directories exist
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+# Initialize FastAPI app with enhanced documentation
+app = FastAPI(
+    title="Spleeter Vocal Separator API",
+    description="""Extract vocals from any MP3 file using AI-powered source separation.
+
+## Features
+
+* **Vocal Extraction** - Separate vocals from background music
+* **Fast Processing** - Powered by Spleeter's deep learning models
+* **Simple API** - Single endpoint for easy integration
+* **High Quality** - Professional-grade audio separation
+
+## How It Works
+
+1. Upload an MP3 file
+2. Our AI analyzes the audio
+3. Download the isolated vocal track
+
+## Quick Start
+
+```bash
+curl -X POST http://localhost:5555/separate-vocals \\
+  -F "file=@song.mp3" \\
+  -o vocals.mp3
+```
+
+## Limits
+
+* Maximum file size: `50MB`
+* Supported format: `MP3` only
+* Processing time: ~30-60 seconds per minute of audio
+""",
+    version="1.0.0",
+    contact={
+        "name": "API Support",
+        "email": "support@example.com",
+    },
+    license_info={
+        "name": "MIT License",
+        "url": "https://opensource.org/licenses/MIT",
+    },
+    tags_metadata=[
+        {
+            "name": "health",
+            "description": "Health check and status endpoints",
+        },
+        {
+            "name": "audio",
+            "description": "Audio processing endpoints",
+        },
+        {
+            "name": "info",
+            "description": "API information and metadata",
+        },
+    ],
+)
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get(
+    "/",
+    tags=["info"],
+    summary="API information",
+    description="Get basic information about the API and available endpoints",
+    responses={
+        200: {
+            "description": "API information retrieved successfully",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "name": "Spleeter Vocal Separator API",
+                        "version": "1.0.0",
+                        "endpoints": {
+                            "POST /separate-vocals": "Extract vocals from an MP3 file",
+                            "GET /health": "Health check",
+                            "GET /docs": "Interactive API documentation"
+                        }
+                    }
+                }
+            }
+        }
+    }
+)
+async def root():
+    """
+    Get API Information
+
+    Returns basic information about the API including available endpoints.
+    """
+    return {
+        "name": "Spleeter Vocal Separator API",
+        "version": "1.0.0",
+        "endpoints": {
+            "POST /separate-vocals": "Extract vocals from an MP3 file",
+            "GET /health": "Health check",
+            "GET /docs": "Interactive API documentation"
+        }
+    }
+
+
+@app.get(
+    "/health",
+    tags=["health"],
+    summary="Health check",
+    description="Check if the API is running and healthy",
+    responses={
+        200: {
+            "description": "API is healthy",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "healthy",
+                        "service": "spleeter-vocal-api"
+                    }
+                }
+            }
+        }
+    }
+)
+async def health_check():
+    """
+    Health Check
+
+    Verify that the API service is running properly.
+    Use this for monitoring and load balancer health checks.
+    """
+    return {"status": "healthy", "service": "spleeter-vocal-api"}
+
+
+@app.post(
+    "/separate-vocals",
+    tags=["audio"],
+    summary="Extract vocals from audio",
+    description="""Upload an MP3 file and receive only the vocal track.
+
+**Processing Details:**
+
+* Uses Spleeter's `2stems` model (vocals + accompaniment)
+* Returns the vocal track as an MP3 file
+* Processing time varies by audio length
+
+**Error Cases:**
+
+* `400` - File is not MP3 format
+* `400` - File size exceeds 50MB limit
+* `400` - No file provided
+* `500` - Audio processing failed
+""",
+    responses={
+        200: {
+            "description": "Vocals extracted successfully",
+            "content": {
+                "audio/mpeg": {
+                    "schema": {
+                        "type": "string",
+                        "format": "binary"
+                    }
+                }
+            }
+        },
+        400: {
+            "description": "Invalid request",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "Only MP3 files are supported"
+                    }
+                }
+            }
+        },
+        500: {
+            "description": "Processing error",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "Error processing audio: insufficient memory"
+                    }
+                }
+            }
+        }
+    }
+)
+async def separate_vocals_endpoint(
+    file: UploadFile = File(
+        ...,
+        description="""MP3 audio file to process.
+
+**Requirements:**
+* Format: `MP3` only
+* Size: Maximum `50MB`
+* Quality: Any bitrate accepted
+
+**Example:** `song.mp3`
+"""
+    )
+):
+    """
+    Extract Vocals from Audio File
+
+    This endpoint processes the uploaded audio file and returns only the vocal track,
+    removing all background music, instruments, and other sounds.
+
+    The processing typically takes `30-60 seconds` per minute of audio.
+    First requests may take longer as the AI model loads into memory.
+    """
+
+    # Validate file
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No file provided")
+
+    if not file.filename.lower().endswith('.mp3'):
+        raise HTTPException(
+            status_code=400,
+            detail="Only MP3 files are supported. Please upload a file with .mp3 extension"
+        )
+
+    # Read file content to check size
+    file_content = await file.read()
+
+    if len(file_content) == 0:
+        raise HTTPException(status_code=400, detail="Empty file provided")
+
+    if len(file_content) > MAX_UPLOAD_SIZE:
+        size_mb = len(file_content) / (1024 * 1024)
+        max_mb = MAX_UPLOAD_SIZE / (1024 * 1024)
+        raise HTTPException(
+            status_code=400,
+            detail=f"File too large: {size_mb:.2f}MB (max: {max_mb}MB). Please use a smaller file"
+        )
+
+    # Generate unique filenames
+    job_id = str(uuid.uuid4())
+    input_filename = f"{job_id}_{file.filename}"
+    input_path = UPLOAD_DIR / input_filename
+    output_dir = OUTPUT_DIR / job_id
+
+    try:
+        # Save uploaded file
+        with open(input_path, "wb") as f:
+            f.write(file_content)
+
+        # Process with Spleeter
+        vocals_path = separate_vocals(
+            input_path=str(input_path),
+            output_dir=str(output_dir)
+        )
+
+        # Return the vocal file
+        return FileResponse(
+            path=vocals_path,
+            media_type="audio/mpeg",
+            filename=f"vocals_{file.filename}",
+            background=lambda: cleanup_task(input_path, output_dir)
+        )
+
+    except Exception as e:
+        # Cleanup on error
+        cleanup_file(input_path)
+        if output_dir.exists():
+            cleanup_file(output_dir)
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error processing audio: {str(e)}"
+        )
+
+
+def cleanup_task(input_path: Path, output_dir: Path):
+    """
+    Background cleanup task to remove temporary files
+
+    Args:
+        input_path: Path to the uploaded input file
+        output_dir: Path to the output directory to clean
+    """
+    try:
+        cleanup_file(input_path)
+        cleanup_file(output_dir)
+    except Exception as e:
+        print(f"Cleanup error: {e}")
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=PORT)
