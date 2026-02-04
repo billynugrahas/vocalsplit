@@ -11,6 +11,7 @@ from typing import Optional
 from fastapi import FastAPI, File, UploadFile, HTTPException, Form
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from .separator import separate_vocals
 from .utils import validate_audio_file, cleanup_file, get_file_size
@@ -24,6 +25,11 @@ OUTPUT_DIR = Path(os.getenv("OUTPUT_DIR", "/tmp/outputs"))
 # Ensure directories exist
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+# Pydantic Models
+class YoutubeUrl(BaseModel):
+    """YouTube URL request model"""
+    url: str
 
 # Initialize FastAPI app with enhanced documentation
 app = FastAPI(
@@ -127,6 +133,7 @@ async def root():
         "version": "1.0.0",
         "endpoints": {
             "POST /separate-vocals": "Extract vocals from an MP3 file",
+            "POST /download-youtube-audio": "Download audio from YouTube as MP3",
             "GET /health": "Health check",
             "GET /docs": "Interactive API documentation"
         }
@@ -160,6 +167,107 @@ async def health_check():
     Use this for monitoring and load balancer health checks.
     """
     return {"status": "healthy", "service": "spleeter-vocal-api"}
+
+
+@app.post(
+    "/download-youtube-audio",
+    tags=["audio"],
+    summary="Download audio from YouTube",
+    description="""Download audio from a YouTube URL and receive it as an MP3 file.
+
+**Processing Details:**
+
+* Downloads audio from YouTube video
+* Converts to MP3 format (192kbps)
+* Returns the MP3 file directly
+
+**Supported Formats:**
+
+* YouTube watch URLs: youtube.com/watch?v=...
+* YouTube Shorts: youtube.com/shorts/...
+* Short URLs: youtu.be/...
+
+**Error Cases:**
+
+* `400` - Invalid YouTube URL format
+* `500` - Download or conversion failed
+""",
+    responses={
+        200: {
+            "description": "Audio downloaded successfully",
+            "content": {
+                "audio/mpeg": {
+                    "schema": {
+                        "type": "string",
+                        "format": "binary"
+                    }
+                }
+            }
+        },
+        400: {
+            "description": "Invalid YouTube URL",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "Invalid YouTube URL"
+                    }
+                }
+            }
+        },
+        500: {
+            "description": "Download failed",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "Download failed: <error details>"
+                    }
+                }
+            }
+        }
+    }
+)
+async def download_youtube_audio(request: YoutubeUrl):
+    """
+    Download YouTube Audio
+
+    Downloads the audio track from a YouTube video and converts it to MP3 format.
+    The MP3 file is returned directly as a download.
+    """
+    from .youtube_downloader import is_valid_youtube_url, download_audio
+
+    # Validate URL
+    if not is_valid_youtube_url(request.url):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid YouTube URL"
+        )
+
+    # Generate unique temp filename
+    job_id = str(uuid.uuid4())
+    temp_path = UPLOAD_DIR / f"{job_id}_youtube"
+
+    try:
+        # Download audio
+        mp3_path = download_audio(request.url, temp_path)
+
+        # Return MP3 file
+        return FileResponse(
+            path=mp3_path,
+            media_type="audio/mpeg",
+            filename=mp3_path.name,
+            background=lambda: cleanup_file(mp3_path)
+        )
+
+    except Exception as e:
+        # Cleanup on error
+        cleanup_file(temp_path)
+        if 'mp3_path' in locals() and mp3_path.exists():
+            cleanup_file(mp3_path)
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Download failed: {str(e)}"
+        )
 
 
 @app.post(
