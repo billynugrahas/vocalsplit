@@ -7,7 +7,7 @@ interface ProgressBarProps {
   label?: string;
   showPercentage?: boolean;
   className?: string;
-  variant?: 'default' | 'slim' | 'neon';
+  variant?: 'default' | 'slim' | 'neon' | 'youtube';
 }
 
 export function ProgressBar({
@@ -56,6 +56,8 @@ export function ProgressBar({
             'h-full rounded-full relative overflow-hidden',
             variant === 'neon'
               ? 'bg-white shadow-[0_0_15px_rgba(255,255,255,0.3)]'
+              : variant === 'youtube'
+              ? 'bg-gradient-to-r from-red-500 to-pink-500'
               : 'bg-gradient-to-r from-slate-400 to-slate-200',
           )}
         >

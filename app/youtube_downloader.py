@@ -80,6 +80,67 @@ def get_video_info(url: str) -> dict | None:
         return None
 
 
+def get_video_metadata(url: str) -> dict:
+    """
+    Get video metadata for queue system without downloading.
+
+    Args:
+        url: YouTube video URL
+
+    Returns:
+        Metadata dict with title, uploader, duration
+
+    Raises:
+        Exception: If URL is invalid or video is unavailable
+    """
+    if not is_valid_youtube_url(url):
+        raise Exception("Invalid YouTube URL")
+
+    # Extract and clean video ID
+    video_id = extract_video_id(url)
+    if video_id:
+        clean_url = f"https://www.youtube.com/watch?v={video_id}"
+    else:
+        clean_url = url
+
+    try:
+        ydl_opts = {
+            'quiet': True,
+            'no_warnings': True,
+        }
+
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(clean_url, download=False)
+
+            # Check if video is available
+            if info.get('availability') and info.get('availability') != 'public':
+                raise Exception(f"Video is not public: {info.get('availability')}")
+
+            # Check if it's a live stream
+            if info.get('live_status') == 'is_live':
+                raise Exception("Cannot process live streams")
+
+            # Check if it's a playlist/mix
+            if 'entries' in info:
+                raise Exception("Playlists are not supported. Please use a single video URL.")
+
+            return {
+                'title': info.get('title', ''),
+                'uploader': info.get('uploader', ''),
+                'duration': info.get('duration', 0),
+            }
+    except Exception as e:
+        error_msg = str(e)
+        # Provide user-friendly error messages
+        if 'not available' in error_msg.lower():
+            raise Exception("This video is not available. It may be private, deleted, or region-locked.")
+        elif 'private' in error_msg.lower():
+            raise Exception("This is a private video and cannot be downloaded.")
+        elif 'sign in' in error_msg.lower():
+            raise Exception("This video requires authentication and cannot be added to queue.")
+        raise Exception(f"Failed to fetch video info: {error_msg}")
+
+
 def download_audio(url: str, output_path: Path) -> Path:
     """
     Download audio from YouTube and convert to MP3.

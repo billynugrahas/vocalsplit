@@ -19,6 +19,7 @@ function App() {
     processing,
     currentFile,
     addFiles,
+    addYouTubeUrl,
     removeFile,
     clearAll,
     processFiles,
@@ -142,7 +143,10 @@ function App() {
 
             {/* YouTube Download */}
             <section>
-              <YouTubeDownload />
+              <YouTubeDownload
+                onAddToQueue={addYouTubeUrl}
+                disabled={processing}
+              />
             </section>
 
             {/* Queue */}

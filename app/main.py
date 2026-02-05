@@ -31,6 +31,13 @@ class YoutubeUrl(BaseModel):
     """YouTube URL request model"""
     url: str
 
+
+class YouTubeMetadata(BaseModel):
+    """YouTube video metadata response model"""
+    title: str
+    uploader: str | None = None
+    duration: int | None = None
+
 # Initialize FastAPI app with enhanced documentation
 app = FastAPI(
     title="Spleeter Vocal Separator API",
@@ -168,6 +175,95 @@ async def health_check():
     Use this for monitoring and load balancer health checks.
     """
     return {"status": "healthy", "service": "spleeter-vocal-api"}
+
+
+@app.get(
+    "/youtube-metadata",
+    tags=["info"],
+    summary="Get YouTube video metadata",
+    description="""Fetch metadata from a YouTube URL without downloading the audio.
+
+**Returns:**
+* Video title
+* Channel name (uploader)
+* Video duration (seconds)
+
+**Use Case:**
+* Add YouTube videos to processing queue
+* Validate video availability before download
+* Display video info in UI
+
+**Error Cases:**
+* `400` - Invalid YouTube URL format
+* `404` - Video not available (private, deleted, region-locked)
+* `400` - Live streams not supported
+* `400` - Playlists not supported
+""",
+    responses={
+        200: {
+            "description": "Metadata retrieved successfully",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "title": "Never Gonna Give You Up",
+                        "uploader": "Rick Astley",
+                        "duration": 212
+                    }
+                }
+            }
+        },
+        400: {
+            "description": "Invalid request",
+            "content": {
+                "application/json": {
+                    "examples": {
+                        "invalid_url": {
+                            "summary": "Invalid URL format",
+                            "value": {"detail": "Invalid YouTube URL"}
+                        },
+                        "live_stream": {
+                            "summary": "Live stream not supported",
+                            "value": {"detail": "Cannot process live streams"}
+                        },
+                        "playlist": {
+                            "summary": "Playlist not supported",
+                            "value": {"detail": "Playlists are not supported. Please use a single video URL."}
+                        }
+                    }
+                }
+            }
+        },
+        500: {
+            "description": "Video unavailable",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "This video is not available. It may be private, deleted, or region-locked."
+                    }
+                }
+            }
+        }
+    }
+)
+async def get_youtube_metadata(url: str):
+    """
+    Get YouTube Video Metadata
+
+    Fetches video metadata without downloading the audio file.
+    Use this endpoint to validate URLs and display video information
+    before adding to the processing queue.
+    """
+    from .youtube_downloader import get_video_metadata
+
+    print(f"[API] YouTube metadata request: {url}")
+
+    try:
+        metadata = get_video_metadata(url)
+        print(f"[API] Metadata retrieved: {metadata['title']}")
+        return YouTubeMetadata(**metadata)
+    except Exception as e:
+        print(f"[API] Error getting metadata: {str(e)}")
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @app.post(

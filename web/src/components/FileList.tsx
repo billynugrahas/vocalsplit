@@ -1,4 +1,4 @@
-import { Clock, CheckCircle, XCircle, Trash2, ListMusic, FileAudio } from 'lucide-react';
+import { Clock, CheckCircle, XCircle, Trash2, ListMusic, FileAudio, Youtube } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { AudioFile } from '../types';
 import { formatFileSize } from '../lib/api';
@@ -61,7 +61,10 @@ export function FileList({ files, onRemove, onClearAll, processing = false, clas
                 <div className="flex-shrink-0 mt-1">
                   {file.status === 'processing' ? (
                     <div className="relative">
-                      <div className="absolute inset-0 bg-white rounded-full blur animate-pulse" />
+                      <div className={cn(
+                        "absolute inset-0 rounded-full blur animate-pulse",
+                        file.sourceType === 'youtube' ? "bg-red-500" : "bg-white"
+                      )} />
                       <div className="relative w-8 h-8 rounded-full bg-black border border-white/20 flex items-center justify-center">
                         <motion.div
                           animate={{ rotate: 360 }}
@@ -78,6 +81,10 @@ export function FileList({ files, onRemove, onClearAll, processing = false, clas
                   ) : file.status === 'error' ? (
                     <div className="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-500/30 flex items-center justify-center">
                       <XCircle className="w-5 h-5 text-rose-400" />
+                    </div>
+                  ) : file.sourceType === 'youtube' ? (
+                    <div className="w-8 h-8 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center">
+                      <Youtube className="w-4 h-4 text-red-400" />
                     </div>
                   ) : (
                     <div className="w-8 h-8 rounded-full bg-slate-700/50 border border-slate-600/50 flex items-center justify-center">
@@ -103,9 +110,23 @@ export function FileList({ files, onRemove, onClearAll, processing = false, clas
                   </div>
 
                   <div className="flex items-center gap-3 mt-1.5">
-                    <span className="text-xs text-slate-400">
-                      {formatFileSize(file.size)}
-                    </span>
+                    {file.sourceType === 'youtube' ? (
+                      <>
+                        <span className="text-xs text-red-400">YouTube</span>
+                        {file.youtubeMetadata?.uploader && (
+                          <>
+                            <span className="w-0.5 h-0.5 rounded-full bg-slate-500" />
+                            <span className="text-xs text-slate-400">
+                              {file.youtubeMetadata.uploader}
+                            </span>
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-xs text-slate-400">
+                        {formatFileSize(file.size)}
+                      </span>
+                    )}
                     {file.duration && (
                       <>
                         <span className="w-0.5 h-0.5 rounded-full bg-slate-500" />
@@ -130,12 +151,14 @@ export function FileList({ files, onRemove, onClearAll, processing = false, clas
                     <div className="mt-3">
                       <ProgressBar
                         progress={file.progress}
-                        variant="slim"
+                        variant={file.sourceType === 'youtube' ? 'youtube' : 'slim'}
                         showPercentage={false}
                         className="opacity-90"
                       />
                       <div className="flex justify-between items-center mt-1">
-                        <span className="text-[10px] text-slate-300 uppercase tracking-wider font-semibold">Separating Vocals</span>
+                        <span className="text-[10px] text-slate-300 uppercase tracking-wider font-semibold">
+                          {file.sourceType === 'youtube' ? 'Downloading & Extracting' : 'Separating Vocals'}
+                        </span>
                         <span className="text-xs text-slate-400 font-mono">{Math.round(file.progress)}%</span>
                       </div>
                     </div>

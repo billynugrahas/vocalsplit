@@ -1,6 +1,19 @@
 export interface AudioFile {
   id: string;
-  file: File;
+  sourceType: 'file' | 'youtube';
+
+  // File upload fields
+  file?: File;
+
+  // YouTube fields
+  youtubeUrl?: string;
+  youtubeMetadata?: {
+    title: string;
+    uploader?: string;
+    duration?: number;
+  };
+
+  // Common fields
   name: string;
   size: number;
   duration?: number;

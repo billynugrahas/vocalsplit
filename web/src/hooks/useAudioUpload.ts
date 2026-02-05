@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import type { AudioFile } from '../types';
-import { uploadAudio, blobToUrl, validateAudioFile } from '../lib/api';
+import { uploadAudio, blobToUrl, validateAudioFile, downloadFromYouTube } from '../lib/api';
 
 export function useAudioUpload() {
   const [files, setFiles] = useState<AudioFile[]>([]);
@@ -15,6 +15,7 @@ export function useAudioUpload() {
       const validationError = validateAudioFile(file);
       return {
         id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        sourceType: 'file' as const,
         file,
         name: file.name,
         size: file.size,
@@ -25,6 +26,25 @@ export function useAudioUpload() {
     });
 
     setFiles((prev) => [...prev, ...audioFiles]);
+  }, []);
+
+  /**
+   * Add YouTube URL to the queue
+   */
+  const addYouTubeUrl = useCallback((url: string, metadata: { title: string; uploader?: string; duration?: number }) => {
+    const audioFile: AudioFile = {
+      id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      sourceType: 'youtube' as const,
+      youtubeUrl: url,
+      youtubeMetadata: metadata,
+      name: metadata.title,
+      size: 0, // Will be known after download
+      duration: metadata.duration,
+      status: 'pending',
+      progress: 0,
+    };
+
+    setFiles((prev) => [...prev, audioFile]);
   }, []);
 
   /**
@@ -76,8 +96,25 @@ export function useAudioUpload() {
         );
 
         try {
-          // Upload and process
-          const result = await uploadAudio(file.file);
+          let result: Blob;
+
+          // Handle YouTube items differently
+          if (file.sourceType === 'youtube') {
+            // Download audio from YouTube first
+            const { blob: audioBlob } = await downloadFromYouTube(file.youtubeUrl!);
+
+            // Create a File from the blob
+            const audioFile = new File([audioBlob], 'youtube_audio.mp3', {
+              type: 'audio/mpeg',
+            });
+
+            // Then upload for vocal extraction
+            result = await uploadAudio(audioFile);
+          } else {
+            // Regular file upload
+            result = await uploadAudio(file.file!);
+          }
+
           const resultUrl = blobToUrl(result);
 
           // Update file with result
@@ -143,7 +180,25 @@ export function useAudioUpload() {
       );
 
       try {
-        const result = await uploadAudio(file.file);
+        let result: Blob;
+
+        // Handle YouTube items differently
+        if (file.sourceType === 'youtube') {
+          // Download audio from YouTube first
+          const { blob: audioBlob } = await downloadFromYouTube(file.youtubeUrl!);
+
+          // Create a File from the blob
+          const audioFile = new File([audioBlob], 'youtube_audio.mp3', {
+            type: 'audio/mpeg',
+          });
+
+          // Then upload for vocal extraction
+          result = await uploadAudio(audioFile);
+        } else {
+          // Regular file upload
+          result = await uploadAudio(file.file!);
+        }
+
         const resultUrl = blobToUrl(result);
 
         setFiles((prev) =>
@@ -205,6 +260,7 @@ export function useAudioUpload() {
     processing,
     currentFile: getCurrentFile(),
     addFiles,
+    addYouTubeUrl,
     removeFile,
     clearAll,
     processFiles,
