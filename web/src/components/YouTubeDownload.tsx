@@ -6,15 +6,33 @@ import { Button } from './ui/Button';
 import { useYouTubeDownload } from '../hooks/useYouTubeDownload';
 import { AudioPlayer } from './AudioPlayer';
 
+/**
+ * Format duration in seconds to readable time
+ */
+function formatDuration(seconds: string): string {
+  const totalSeconds = parseInt(seconds, 10);
+  if (isNaN(totalSeconds)) return '';
+
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
 export function YouTubeDownload() {
   const { state, setUrl, downloadAndExtract, downloadResult, reset } = useYouTubeDownload();
   const [progressLabel, setProgressLabel] = useState('');
 
   const handleDownload = async () => {
+    console.log('[Component] Starting download for URL:', state.url);
     await downloadAndExtract((_progress, label) => {
+      console.log('[Component] Progress:', _progress, 'Label:', label);
       setProgressLabel(label);
     });
   };
+
+  // Debug logging when state changes
+  console.log('[Component] Current state:', state);
+  console.log('[Component] Metadata:', state.metadata);
 
   const getStatusIcon = () => {
     switch (state.status) {
@@ -128,15 +146,32 @@ export function YouTubeDownload() {
           {/* Completed State */}
           {state.status === 'completed' && state.resultUrl && (
             <div className="space-y-3">
+              {/* Video Metadata */}
+              {state.metadata && (
+                <div className="p-3 bg-white/5 rounded-lg border border-white/10 space-y-2">
+                  <p className="text-sm font-medium text-white">
+                    {state.metadata.title}
+                  </p>
+                  <div className="flex items-center gap-3 text-xs text-slate-400">
+                    {state.metadata.uploader && (
+                      <span>by {state.metadata.uploader}</span>
+                    )}
+                    {state.metadata.duration && (
+                      <span>• {formatDuration(state.metadata.duration)}</span>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <AudioPlayer
                 src={state.resultUrl}
                 label="Extracted Vocals"
-                downloadLabel="vocals.mp3"
+                downloadLabel={state.metadata?.title ? `${state.metadata.title} - vocals.mp3` : 'vocals.mp3'}
               />
 
               <div className="flex gap-2">
                 <Button
-                  onClick={() => downloadResult('youtube-vocals.mp3')}
+                  onClick={() => downloadResult()}
                   className="flex-1 bg-white text-black hover:bg-slate-200"
                 >
                   <Download className="w-4 h-4 mr-2" />

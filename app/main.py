@@ -95,6 +95,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Video-Title", "X-Video-Duration", "X-Video-Uploader", "X-Video-Upload-Date"],
 )
 
 
@@ -231,12 +232,15 @@ async def download_youtube_audio(request: YoutubeUrl):
     Download YouTube Audio
 
     Downloads the audio track from a YouTube video and converts it to MP3 format.
-    The MP3 file is returned directly as a download.
+    The MP3 file is returned directly as a download with metadata in headers.
     """
-    from .youtube_downloader import is_valid_youtube_url, download_audio
+    from .youtube_downloader import is_valid_youtube_url, download_audio_with_info
+
+    print(f"[API] YouTube download request: {request.url}")
 
     # Validate URL
     if not is_valid_youtube_url(request.url):
+        print(f"[API] Invalid URL: {request.url}")
         raise HTTPException(
             status_code=400,
             detail="Invalid YouTube URL"
@@ -247,18 +251,37 @@ async def download_youtube_audio(request: YoutubeUrl):
     temp_path = UPLOAD_DIR / f"{job_id}_youtube"
 
     try:
-        # Download audio
-        mp3_path = download_audio(request.url, temp_path)
+        # Download audio with metadata
+        print(f"[API] Starting download for: {request.url}")
+        mp3_path, metadata = download_audio_with_info(request.url, temp_path)
 
-        # Return MP3 file
+        print(f"[API] Download complete. Metadata: {metadata}")
+
+        # Create safe filename from title
+        video_title = metadata.get('title', 'youtube_audio')
+        # Sanitize the title for use as filename
+        from .youtube_downloader import sanitize_filename
+        safe_title = sanitize_filename(video_title)
+        filename = f"{safe_title}.mp3"
+
+        print(f"[API] Returning file: {filename}")
+
+        # Return MP3 file with metadata headers
         return FileResponse(
             path=mp3_path,
             media_type="audio/mpeg",
-            filename=mp3_path.name,
-            background=lambda: cleanup_file(mp3_path)
+            filename=filename,
+            background=lambda: cleanup_file(mp3_path),
+            headers={
+                'X-Video-Title': metadata.get('title', ''),
+                'X-Video-Duration': str(metadata.get('duration', 0)),
+                'X-Video-Uploader': metadata.get('uploader', ''),
+                'X-Video-Upload-Date': metadata.get('upload_date', ''),
+            }
         )
 
     except Exception as e:
+        print(f"[API] Error during download: {str(e)}")
         # Cleanup on error
         cleanup_file(temp_path)
         if 'mp3_path' in locals() and mp3_path.exists():

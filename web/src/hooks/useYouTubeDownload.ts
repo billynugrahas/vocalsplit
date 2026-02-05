@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { downloadFromYouTube, uploadAudio } from '../lib/api';
+import { downloadFromYouTube, uploadAudio, type YouTubeMetadata } from '../lib/api';
 
 export interface YouTubeDownloadState {
   url: string;
@@ -8,6 +8,7 @@ export interface YouTubeDownloadState {
   error?: string;
   resultBlob?: Blob;
   resultUrl?: string;
+  metadata?: YouTubeMetadata;
 }
 
 export function useYouTubeDownload() {
@@ -25,6 +26,7 @@ export function useYouTubeDownload() {
       url: '',
       status: 'idle',
       progress: 0,
+      metadata: undefined,
     });
   }, []);
 
@@ -63,12 +65,19 @@ export function useYouTubeDownload() {
       setState((prev) => ({ ...prev, status: 'downloading', progress: 0, error: undefined }));
 
       try {
-        // Step 1: Download audio from YouTube
+        // Step 1: Download audio from YouTube with metadata
         onProgress?.(10, 'Downloading from YouTube...');
 
-        const audioBlob = await downloadFromYouTube(state.url);
+        const { blob: audioBlob, metadata } = await downloadFromYouTube(state.url);
 
-        onProgress?.(50, 'Download complete. Processing audio...');
+        console.log('[Hook] Received metadata:', metadata);
+        console.log('[Hook] Metadata title:', metadata.title);
+        console.log('[Hook] Metadata uploader:', metadata.uploader);
+
+        // Store metadata
+        setState((prev) => ({ ...prev, metadata }));
+
+        onProgress?.(50, `Download complete: "${metadata.title}"`);
 
         // Step 2: Extract vocals from downloaded audio
         setState((prev) => ({ ...prev, status: 'processing', progress: 50 }));
@@ -93,6 +102,7 @@ export function useYouTubeDownload() {
           progress: 100,
           resultBlob: vocalsBlob,
           resultUrl,
+          metadata,
         });
       } catch (error) {
         const errorMessage =
@@ -117,12 +127,18 @@ export function useYouTubeDownload() {
     const url = URL.createObjectURL(state.resultBlob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename || 'vocals.mp3';
+
+    // Use video title for filename if available
+    const defaultFilename = state.metadata?.title
+      ? `${state.metadata.title} - vocals.mp3`
+      : 'vocals.mp3';
+
+    a.download = filename || defaultFilename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  }, [state.resultBlob]);
+  }, [state.resultBlob, state.metadata]);
 
   return {
     state,
