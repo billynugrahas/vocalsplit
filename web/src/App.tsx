@@ -6,6 +6,7 @@ import { FileList } from './components/FileList';
 import { AudioPlayer } from './components/AudioPlayer';
 import { HistoryPanel } from './components/HistoryPanel';
 import { ProgressBar } from './components/ProgressBar';
+import { YouTubeDownload } from './components/YouTubeDownload';
 import { Button } from './components/ui/Button';
 import { Card } from './components/ui/Card';
 import { useAudioUpload } from './hooks/useAudioUpload';
@@ -137,6 +138,11 @@ function App() {
                 disabled={processing}
                 className="shadow-2xl shadow-black/30"
               />
+            </section>
+
+            {/* YouTube Download */}
+            <section>
+              <YouTubeDownload />
             </section>
 
             {/* Queue */}
