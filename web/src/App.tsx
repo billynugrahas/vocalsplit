@@ -30,6 +30,7 @@ function App() {
   const { progress, startProgress, completeProgress } = useProgress();
 
   const [processingFileName, setProcessingFileName] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'upload' | 'youtube'>('upload');
 
   const stats = getStats();
 
@@ -132,21 +133,66 @@ function App() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column: Upload and Queue */}
           <div className="lg:col-span-2 space-y-8">
-            {/* Upload Zone */}
+            {/* Tabbed Input Area */}
             <section>
-              <FileUpload
-                onFilesAdded={addFiles}
-                disabled={processing}
-                className="shadow-2xl shadow-black/30"
-              />
-            </section>
+              <Card variant="neon" className="p-0 overflow-hidden shadow-2xl shadow-black/30">
+                {/* Tab Strip */}
+                <div className="flex border-b border-white/10 bg-white/5 backdrop-blur-md">
+                  <button
+                    onClick={() => setActiveTab('upload')}
+                    className={`flex-1 px-6 py-3 text-sm font-medium transition-all duration-200 ${
+                      activeTab === 'upload'
+                        ? 'text-white border-b-2 border-white shadow-[0_2px_10px_rgba(255,255,255,0.3)]'
+                        : 'text-slate-400 hover:text-slate-200 border-b-2 border-transparent'
+                    }`}
+                  >
+                    Upload File
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('youtube')}
+                    className={`flex-1 px-6 py-3 text-sm font-medium transition-all duration-200 ${
+                      activeTab === 'youtube'
+                        ? 'text-white border-b-2 border-white shadow-[0_2px_10px_rgba(255,255,255,0.3)]'
+                        : 'text-slate-400 hover:text-slate-200 border-b-2 border-transparent'
+                    }`}
+                  >
+                    YouTube Link
+                  </button>
+                </div>
 
-            {/* YouTube Download */}
-            <section>
-              <YouTubeDownload
-                onAddToQueue={addYouTubeUrl}
-                disabled={processing}
-              />
+                {/* Tab Content */}
+                <div className="p-6">
+                  <AnimatePresence mode="wait">
+                    {activeTab === 'upload' ? (
+                      <motion.div
+                        key="upload"
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -10 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <FileUpload
+                          onFilesAdded={addFiles}
+                          disabled={processing}
+                        />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="youtube"
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -10 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <YouTubeDownload
+                          onAddToQueue={addYouTubeUrl}
+                          disabled={processing}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </Card>
             </section>
 
             {/* Queue */}
