@@ -330,6 +330,7 @@ async def download_youtube_audio(request: YoutubeUrl):
     Downloads the audio track from a YouTube video and converts it to MP3 format.
     The MP3 file is returned directly as a download with metadata in headers.
     """
+    from fastapi.responses import StreamingResponse
     from .youtube_downloader import is_valid_youtube_url, download_audio_with_info
 
     print(f"[API] YouTube download request: {request.url}")
@@ -360,15 +361,24 @@ async def download_youtube_audio(request: YoutubeUrl):
         safe_title = sanitize_filename(video_title)
         filename = f"{safe_title}.mp3"
 
-        print(f"[API] Returning file: {filename}")
+        print(f"[API] Returning file: {filename}, size: {mp3_path.stat().st_size} bytes")
 
-        # Return MP3 file with metadata headers
-        return FileResponse(
-            path=mp3_path,
+        # Read the file content into memory
+        with open(mp3_path, 'rb') as f:
+            content = f.read()
+
+        # Cleanup the file immediately after reading
+        cleanup_file(mp3_path)
+        cleanup_file(temp_path)
+
+        print(f"[API] File cleaned up, returning {len(content)} bytes")
+
+        # Return streaming response with the content
+        return StreamingResponse(
+            iter([content]),
             media_type="audio/mpeg",
-            filename=filename,
-            background=lambda: cleanup_file(mp3_path),
             headers={
+                'Content-Disposition': f'attachment; filename="{filename}"',
                 'X-Video-Title': metadata.get('title', ''),
                 'X-Video-Duration': str(metadata.get('duration', 0)),
                 'X-Video-Uploader': metadata.get('uploader', ''),
