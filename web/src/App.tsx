@@ -91,11 +91,9 @@ function App() {
             transition={{ duration: 0.8, delay: 0.1 }}
             className="text-5xl md:text-7xl font-bold text-white tracking-tight mb-4"
           >
-            {/* <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-indigo-400"> */}
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-300 to-slate-500">
-              Spleeter
+              VocalSplit
             </span>
-            <span className="ml-4">Web</span>
           </motion.h1>
 
           <motion.p
@@ -324,12 +322,26 @@ function App() {
         <footer className="mt-20 py-8 border-t border-white/5 text-center">
           <p className="text-slate-500 text-sm flex items-center justify-center gap-2">
             <span>Powered by</span>
-            <span className="text-white font-medium">Spleeter</span>
-            <span>&</span>
-            <span className="text-slate-400 font-medium">React</span>
+            <span className="text-white font-medium">Spleeter AI</span>
+          </p>
+          <p className="text-slate-600 text-xs mt-3">
+            Vibecoded by{' '}
+            <a
+              href="https://github.com/billynugrahas"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-400 hover:text-white transition-colors"
+            >
+              @billynugrahas
+            </a>
           </p>
           <div className="flex justify-center mt-4 space-x-4">
-            <a href="#" className="text-slate-600 hover:text-white transition-colors">
+            <a
+              href="https://github.com/billynugrahas"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-600 hover:text-white transition-colors"
+            >
               <Github className="w-5 h-5" />
             </a>
           </div>
