@@ -58,6 +58,3 @@ web/.env
 web/.env.local
 web/.env.*.local
 web/build/
-
-
-docs/**

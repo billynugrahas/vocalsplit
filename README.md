@@ -2,6 +2,8 @@
 
 A professional-grade AI-powered vocal separation tool with a modern web interface. Extract vocals from any audio file or YouTube video using Spleeter's deep learning models.
 
+![VocalSplit Screenshot](docs/images/main-page.png)
+
 ## Features
 
 - **Vocal Extraction** - Separate vocals from background music using Spleeter's 2-stem model
@@ -32,7 +34,7 @@ docker-compose up --build
 
 This starts:
 - **Backend API** at `http://localhost:5555`
-- **Web Frontend** at `http://localhost:5173`
+- **Web Frontend** at `http://localhost:3000`
 
 ### Development Setup
 
@@ -69,7 +71,7 @@ npm run dev
 
 ### Web Interface
 
-1. Open `http://localhost:5173` in your browser
+1. Open `http://localhost:3000` in your browser
 2. **Upload tab**: Drag and drop MP3 files or click to browse
 3. **YouTube tab**: Paste a YouTube URL and click "Add to Queue"
 4. Click "Start Extraction" to process your files
@@ -184,7 +186,7 @@ vocalsplit/
 
 **Container won't start:**
 - Ensure Docker is running: `docker ps`
-- Check ports 5555 and 5173 are available
+- Check ports 5555 and 3000 are available
 
 **Processing errors:**
 - Verify file is a valid MP3
