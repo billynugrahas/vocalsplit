@@ -1,164 +1,204 @@
-# Spleeter Vocal Separator API 🎤
+# VocalSplit
 
-A simple REST API service that extracts vocals from audio files using Spleeter. Built with Python, FastAPI, and Docker.
+A professional-grade AI-powered vocal separation tool with a modern web interface. Extract vocals from any audio file or YouTube video using Spleeter's deep learning models.
 
 ## Features
 
-- 🎵 Extract vocals from MP3 files
-- 🐳 Dockerized for easy local deployment
-- ⚡ Simple REST API endpoint
-- 📊 Auto-generated API documentation
-- 🛡️ File size limits and validation
+- **Vocal Extraction** - Separate vocals from background music using Spleeter's 2-stem model
+- **YouTube Integration** - Download audio directly from YouTube URLs and extract vocals
+- **Modern Web UI** - Clean, responsive interface with drag-and-drop file upload
+- **Processing Queue** - Handle multiple files with progress tracking
+- **Audio Playback** - Preview extracted vocals directly in the browser
+- **History Panel** - Access previously processed files
+- **Docker Ready** - Easy deployment with Docker Compose
 
 ## Quick Start
 
 ### Prerequisites
 
 - Docker
-- Docker Compose (optional)
+- Docker Compose
 
-### Build and Run
-
-#### Option 1: Using the build script (recommended)
+### Run with Docker Compose
 
 ```bash
-# Make the build script executable
-chmod +x build.sh
+# Clone the repository
+git clone https://github.com/billynugrahas/vocalsplit.git
+cd vocalsplit
 
-# Build the Docker image
-./build.sh
-
-# Run with docker-compose
-docker-compose up
+# Start all services
+docker-compose up --build
 ```
 
-#### Option 2: Manual build
+This starts:
+- **Backend API** at `http://localhost:5555`
+- **Web Frontend** at `http://localhost:5173`
+
+### Development Setup
+
+#### Backend (Python/FastAPI)
 
 ```bash
-# Build the image
-docker build -t spleeter-vocal-api .
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # or `venv\Scripts\activate` on Windows
 
-# Run the container
-docker run -p 8000:8000 spleeter-vocal-api
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the API
+python -m app.main
 ```
 
-### Using the API
-
-Once running, the API will be available at `http://localhost:8000`
-
-**Interactive documentation:** Visit `http://localhost:8000/docs`
-
-**Example usage:**
+#### Frontend (React/TypeScript)
 
 ```bash
-# Extract vocals from a song
-curl -X POST http://localhost:8000/separate-vocals \
-  -F "file=@your-song.mp3" \
-  -o vocals.mp3
+cd web
+
+# Install dependencies
+npm install
+
+# Copy environment file
+cp .env.example .env
+
+# Run development server
+npm run dev
 ```
 
-**With Python:**
+## Usage
 
-```python
-import requests
+### Web Interface
 
-url = "http://localhost:8000/separate-vocals"
-files = {"file": open("song.mp3", "rb")}
-response = requests.post(url, files=files)
+1. Open `http://localhost:5173` in your browser
+2. **Upload tab**: Drag and drop MP3 files or click to browse
+3. **YouTube tab**: Paste a YouTube URL and click "Add to Queue"
+4. Click "Start Extraction" to process your files
+5. Listen to extracted vocals in the Results section
+6. Download or access previous extractions in History
 
-with open("vocals.mp3", "wb") as f:
-    f.write(response.content)
-```
+### API Endpoints
 
-## API Endpoints
+Interactive API documentation available at `http://localhost:5555/docs`
 
-### POST `/separate-vocals`
+#### POST `/separate-vocals`
 
 Extract vocals from an uploaded MP3 file.
 
-**Request:**
-- Method: POST
-- Content-Type: multipart/form-data
-- Body: `file` - MP3 audio file (max 50MB)
+```bash
+curl -X POST http://localhost:5555/separate-vocals \
+  -F "file=@song.mp3" \
+  -o vocals.mp3
+```
 
-**Response:**
-- Content-Type: audio/mpeg
-- Body: Vocal track as MP3 file
+#### POST `/download-youtube-audio`
 
-**Error Responses:**
-- `400` - Invalid file format or size
-- `500` - Processing error
+Download audio from a YouTube URL.
 
-### GET `/health`
+```bash
+curl -X POST http://localhost:5555/download-youtube-audio \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://youtube.com/watch?v=..."}' \
+  -o audio.mp3
+```
+
+#### GET `/youtube-metadata`
+
+Fetch metadata from a YouTube URL without downloading.
+
+```bash
+curl "http://localhost:5555/youtube-metadata?url=https://youtube.com/watch?v=..."
+```
+
+#### GET `/health`
 
 Health check endpoint.
 
-**Response:**
-```json
-{
-  "status": "healthy",
-  "service": "spleeter-vocal-api"
-}
-```
-
-### GET `/`
-
-API information and available endpoints.
-
 ## Configuration
 
-Environment variables (set in `.env` or `docker-compose.yml`):
+### Backend Environment Variables
 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `MAX_UPLOAD_SIZE_MB` | `50` | Maximum upload file size in MB |
-| `MODEL_TYPE` | `2stems` | Spleeter model type (2stems = vocals + accompaniment) |
-| `PORT` | `8000` | Server port |
-| `MODEL_PATH` | `/models` | Path to Spleeter models |
+| `MODEL_TYPE` | `2stems` | Spleeter model type |
+| `PORT` | `5555` | API server port |
+| `UPLOAD_DIR` | `/tmp/uploads` | Temporary upload directory |
+| `OUTPUT_DIR` | `/tmp/outputs` | Output directory for processed files |
+
+### Frontend Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `VITE_API_URL` | `http://localhost:5555` | Backend API URL |
 
 ## Project Structure
 
 ```
-spleeter/
-├── app/
-│   ├── __init__.py
-│   ├── main.py           # FastAPI application
-│   ├── separator.py      # Spleeter wrapper
-│   └── utils.py          # Utility functions
-├── Dockerfile            # Container definition
-├── docker-compose.yml    # Docker Compose config
-├── build.sh              # Build script
-├── requirements.txt      # Python dependencies
-├── .env.example          # Configuration template
-└── README.md
+vocalsplit/
+├── app/                    # Python FastAPI backend
+│   ├── main.py            # API endpoints
+│   ├── separator.py       # Spleeter wrapper
+│   ├── youtube_downloader.py  # YouTube audio extraction
+│   └── utils.py           # Utility functions
+├── web/                    # React frontend
+│   ├── src/
+│   │   ├── components/    # React components
+│   │   ├── hooks/         # Custom React hooks
+│   │   └── lib/           # Utilities
+│   ├── Dockerfile         # Frontend container
+│   └── nginx.conf         # Nginx configuration
+├── Dockerfile             # Backend container
+├── docker-compose.yml     # Multi-container setup
+└── requirements.txt       # Python dependencies
 ```
+
+## Tech Stack
+
+**Backend:**
+- Python 3.9+
+- FastAPI
+- Spleeter (deezer)
+- yt-dlp
+
+**Frontend:**
+- React 18
+- TypeScript
+- Vite
+- Tailwind CSS
+- Framer Motion
 
 ## Performance
 
 - **Processing time:** ~10-30 seconds per minute of audio
-- **First request:** May be slower due to TensorFlow warmup
-- **Concurrent requests:** Processes one song at a time (synchronous)
+- **First request:** May be slower due to TensorFlow model loading
+- **Concurrent requests:** Processes one song at a time
 
-## Limitations (MVP)
+## Limitations
 
-- Only processes MP3 files (input)
-- Returns vocals as MP3 (output is WAV from Spleeter, returned as MP3)
-- No async/job queue - synchronous processing
-- No caching - reprocesses same files
-- CPU-only (no GPU acceleration)
+- Input: MP3 files only (max 50MB)
+- Output: Vocals as MP3
+- CPU-only processing (no GPU acceleration)
+- Synchronous processing (one file at a time)
 
 ## Troubleshooting
 
 **Container won't start:**
-- Check Docker is running: `docker ps`
-- Check port 8000 isn't already in use
+- Ensure Docker is running: `docker ps`
+- Check ports 5555 and 5173 are available
 
 **Processing errors:**
-- Ensure file is valid MP3 format
-- Check file size is under 50MB limit
-- Check container logs: `docker-compose logs -f`
+- Verify file is a valid MP3
+- Check file size is under 50MB
+- View logs: `docker-compose logs -f`
+
+**YouTube download fails:**
+- Some videos may be region-locked or private
+- Live streams are not supported
 
 ## License
 
-This project uses Spleeter, which is licensed under the MIT License.
-See [Spleeter GitHub](https://github.com/deezer/spleeter) for details.
+MIT License. This project uses [Spleeter](https://github.com/deezer/spleeter) by Deezer.
+
+---
+
+Built by [@billynugrahas](https://github.com/billynugrahas)
