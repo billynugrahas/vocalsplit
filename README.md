@@ -204,3 +204,5 @@ MIT License. This project uses [Spleeter](https://github.com/deezer/spleeter) by
 ---
 
 Built by [@billynugrahas](https://github.com/billynugrahas)
+
+Vibecoded using GLM 4.7 with Claude Code, Kilo Code, and Gemini 3 Pro for the base UI.
